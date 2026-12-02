@@ -55,7 +55,7 @@ const drawText=()=>`💌 오늘의 짝꿍\n💛 ${D[0]} ♥ ${D[1]}\n💛 ${D[2]
 function render(){
  let h=`<div class="card"><div class="sub">🎲 뽑기 (한 명이 뽑고 결과를 단톡방에 올려요)</div>`;
  if(D)h+=`<div class="mq" style="margin:8px 0 4px">💛 ${esc(D[0])} ♥ ${esc(D[1])}</div><div class="mq" style="margin:4px 0">💛 ${esc(D[2])} ♥ ${esc(D[3])}</div><div class="mq" style="margin:4px 0 8px">🏆 통과자: ${esc(D[4])}</div>`;
- h+=`<div class="gap"><button class="${D?'':'pri'}" data-a="draw">🎲 ${D?'다시 뽑기':'뽑기'}</button>${D?'<button class="pri" data-a="dcopy">📋 결과 복사</button>':''}</div></div>`;
+ h+=`<div class="gap">${D?'':'<button class="pri" data-a="draw">🎲 뽑기</button>'}${D?'<button class="pri" data-a="dcopy">📋 결과 복사</button>':''}</div></div>`;
  h+=`<div class="card"><div class="sub">나는 누구?</div><div class="chips">${ALL.map(n=>`<button class="${me===n?'on':''}" data-a="me" data-v="${n}">${n}</button>`).join('')}</div>`;
  if(me)h+=`<div class="sub" style="margin-top:12px">내 짝꿍은?</div><div class="chips">${ALL.filter(n=>n!==me).map(n=>`<button class="${to===n?'on':''}" data-a="to" data-v="${n}">${n}</button>`).join('')}</div>`;
  h+=`</div>`;
