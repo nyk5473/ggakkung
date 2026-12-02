@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>짝꿍 미션</title>
+<style>
+:root{--bg:#fff7f2;--card:#fff;--tx:#2b2230;--mu:#8a7d8c;--ac:#ff6b8b;--bd:#f0e2dc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1722;--card:#272031;--tx:#f4ecf6;--mu:#a597aa;--bd:#3a3044;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1722;--card:#272031;--tx:#f4ecf6;--mu:#a597aa;--bd:#3a3044;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;padding:16px;max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:4px 0}.sub{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+.cd{background:var(--ac);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.chips,.gap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.mq{font-size:19px;font-weight:700;margin:4px 0 12px}
+input,textarea{font:inherit;width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 10px}
+textarea{min-height:80px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{width:26px;text-align:center;font-size:18px;color:var(--ac)}
+.slots{display:flex;gap:10px}.slot{width:54px;height:54px;border:2px dashed var(--bd);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.pal{display:flex;flex-wrap:wrap;margin:8px 0}.pal button{border:0;background:none;font-size:24px;padding:4px 6px}
+</style></head><body>
+<h1>💌 짝꿍 미션</h1>
+<div class="sub">마감까지 <span class="cd" id="cd"></span></div>
+<div id="app"></div>
+<script>
+const P=[['노유경','임세아'],['류경국','이윤원']],X=['김예슬'],ALL=[...P.flat(),...X];
+const partner=n=>{for(const p of P){if(p[0]===n)return p[1];if(p[1]===n)return p[0]}return''};
+const EM=['😀','😎','🥰','🤗','😴','🤔','😆','🥳','🔥','✨','🌈','☀️','🌙','⭐','🌸','🍀','🍓','🍕','☕','🍰','🎵','🎧','📚','🎨','💡','🚀','🐶','🐱','🐰','🦊','🐻','🐧','💪','🫶','💛','🎁'];
+const M=[
+'#A 상대 이름으로 삼행시 짓기','#A 상대 이름으로 삼행시 (칭찬만 담기!)','#A 상대 이름으로 삼행시 (웃기게!)','#A 상대 이름으로 삼행시 (감동 버전)','#A 상대 이름으로 삼행시 (반전 있게!)','#A 상대 이름으로 삼행시 (오늘 있었던 일 넣기)',
+'#E 상대를 이모지 3개로 표현하기','#E 상대의 오늘 하루를 이모지 3개로 상상하기','#E 상대의 첫인상을 이모지 3개로','#E 상대와 나의 사이를 이모지 3개로','#E 상대의 매력을 이모지 3개로','#E 상대에게 보내는 응원을 이모지 3개로',
+'상대에게 오늘 고마웠던 점 한 줄','상대를 동물로 표현하면? 이유도 한 줄','상대의 첫인상 vs 지금 인상','상대에게 어울리는 노래 한 곡 추천','상대를 색깔 하나로 표현하면?','상대를 음식으로 비유한다면?','상대에게 오늘의 응원 한마디','상대와 함께 가보고 싶은 곳 한 곳','상대의 장점 3가지','상대를 한 단어로 표현하기',
+'상대에게 어울리는 영화·드라마 캐릭터는?','상대에게 별명 지어주기','내 오늘 하루를 한 문장으로 요약해서 상대에게 전하기','요즘 푹 빠진 것 하나 상대에게 소개하기','상대에게 해주고 싶은 칭찬 3줄','상대와 나의 공통점 하나 찾기','상대를 날씨로 표현하면?','상대에게 어울리는 직업 상상하기','우리가 한 팀이라면 상대의 포지션은?','상대에게 가벼운 질문 하나 던지기 (답은 상대가!)',
+'상대를 계절로 표현하면?','상대를 소리로 표현하면? (빗소리, 종소리 등)','상대에게 어울리는 올해의 목표 한 줄','오늘 날짜로 상대에게 짧은 편지 두 줄','상대 이름 앞에 붙이고 싶은 수식어 (예: 웃음 많은 ○○)','상대가 주인공인 영화 제목 지어주기','상대의 하루를 책 제목으로 짓는다면?','상대에게 어울리는 꽃 한 송이','상대에게 어울리는 향기나 냄새는?','상대를 한 줄 뉴스 헤드라인으로 소개하기',
+'상대에게 오늘 꼭 해주고 싶은 말 하나','상대의 숨은 매력 하나 찾기','상대와 처음 이야기 나눴던 순간 떠올리기','상대와 함께하면 좋을 취미 하나 추천','상대에게 어울리는 카페 메뉴 한 잔 골라주기','상대를 계절 과일로 표현하면?','상대에게 선물하고 싶은 것 하나','상대의 말투를 한 단어로 표현하기','상대가 웃을 만한 농담 하나','상대에게 어울리는 향의 캔들 이름 지어주기',
+'상대를 보면 떠오르는 장면 한 컷 묘사','상대에게 어울리는 요일은? 이유도!','상대에게 어울리는 도시는?','상대를 악기에 비유한다면?','상대가 슈퍼히어로라면 능력은?','상대에게 받고 싶은 응원 한마디 요청하기','상대를 사진 한 장 느낌으로 설명하기','상대에게 오늘 추천하는 점심 메뉴','상대에게 어울리는 책 한 권','상대의 하루가 잘 풀리길 바라는 주문 한 줄',
+'상대를 한 문장 칭찬 + 한 문장 응원으로','상대의 이름으로 짧은 건배사 만들기','상대와 함께라면 해보고 싶은 도전 하나','상대가 쓸 법한 오늘의 일기 한 줄','상대를 보면 생각나는 노래 가사 분위기 설명하기','상대가 주인공인 드라마 장르는?','상대에게 어울리는 색 조합 두 가지','상대에게 어울리는 계절 음식 하나','상대를 나무에 비유한다면?','상대를 하루 중 시간대로 표현하면? (새벽, 해질녘 등)',
+'상대에게 오늘 건네고 싶은 따뜻한 한 줄','상대에게 어울리는 인생 영화 한 편','상대를 빛에 비유한다면? (햇살, 달빛, 조명 등)','상대의 좋은 습관 하나 칭찬하기','상대와 함께 듣고 싶은 노래 한 곡','상대에게 어울리는 휴가지는?','상대의 존재가 나에게 어떤 의미인지 한 줄','상대의 이름으로 짧은 초성 퀴즈 내기','상대에게 주고 싶은 상장 이름 짓기','상대를 한 장의 그림으로 상상해서 설명하기',
+'내가 요즘 듣는 노래 한 곡 상대에게 소개하기','오늘 먹은 것 중 제일 맛있던 것 말해주기','요즘 나를 웃게 한 것 하나 알려주기','오늘 하늘 어땠는지 한 줄로 전하기','이번 주 나의 작은 목표 하나 공유하기','오늘 내 기분을 날씨로 표현해서 알려주기','나에게 힘이 된 한마디 상대에게 나누기','지금 가장 가고 싶은 곳 하나 말하기','최근에 배운 것 하나 알려주기','오늘의 소소한 행복 한 가지 공유하기',
+'내 최애 간식 상대에게 추천하기','잠들기 전 하고 싶은 일 하나 알려주기','내가 가진 작은 징크스 하나 고백하기','요즘 나의 최애 장소 하나 소개하기','상대에게 어울리는 하루 일과표 한 줄','상대와 나에게 어울리는 팀 이름 지어주기','상대에게 어울리는 오늘의 운세 한 줄 써주기','상대에게 이번 주 행운의 색과 숫자 정해주기'];
+const DAY=(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
+let me='',to='',idx=Math.floor(Math.random()*M.length),emo=[],ac=[],txt='',pm=null,D=null;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+me=ls('ggme')||'';if(!ALL.includes(me))me='';
+to=ls('ggto')||'';if(!ALL.includes(to)||to===me)to='';
+try{const r=JSON.parse(ls('ggdraw')||'null');if(r&&r.day===DAY&&Array.isArray(r.order)&&r.order.length===5&&r.order.every(n=>ALL.includes(n)))D=r.order}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kind=()=>M[idx].startsWith('#A')?'a':M[idx].startsWith('#E')?'e':'t';
+const q=(s,n)=>s.replace(/^#[AE] /,'').replace(/상대/g,n||'상대');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const partnerOf=n=>{if(!D)return'';const i=D.indexOf(n);if(i<0||i>3)return'';return D[i^1]};
+const drawText=()=>`💌 오늘의 짝꿍\n💛 ${D[0]} ♥ ${D[1]}\n💛 ${D[2]} ♥ ${D[3]}\n🏆 통과자: ${D[4]}`;
+function render(){
+ let h=`<div class="card"><div class="sub">🎲 뽑기 (한 명이 뽑고 결과를 단톡방에 올려요)</div>`;
+ if(D)h+=`<div class="mq" style="margin:8px 0 4px">💛 ${esc(D[0])} ♥ ${esc(D[1])}</div><div class="mq" style="margin:4px 0">💛 ${esc(D[2])} ♥ ${esc(D[3])}</div><div class="mq" style="margin:4px 0 8px">🏆 통과자: ${esc(D[4])}</div>`;
+ h+=`<div class="gap"><button class="${D?'':'pri'}" data-a="draw">🎲 ${D?'다시 뽑기':'뽑기'}</button>${D?'<button class="pri" data-a="dcopy">📋 결과 복사</button>':''}</div></div>`;
+ h+=`<div class="card"><div class="sub">나는 누구?</div><div class="chips">${ALL.map(n=>`<button class="${me===n?'on':''}" data-a="me" data-v="${n}">${n}</button>`).join('')}</div>`;
+ if(me)h+=`<div class="sub" style="margin-top:12px">내 짝꿍은?</div><div class="chips">${ALL.filter(n=>n!==me).map(n=>`<button class="${to===n?'on':''}" data-a="to" data-v="${n}">${n}</button>`).join('')}</div>`;
+ h+=`</div>`;
+ if(me&&to){
+  const k=kind();
+  h+=`<div class="card"><div class="sub">미션 ${idx+1}/${M.length}</div><div class="mq">${esc(q(M[idx],to))}</div>`;
+  if(k==='a')h+=[...to].map((c,i)=>`<div class="row"><b>${esc(c)}</b><input data-ac="${i}" value="${esc(ac[i]||'')}" placeholder="${esc(c)}(으)로 시작하게"></div>`).join('');
+  else if(k==='e')h+=`<div class="slots">${[0,1,2].map(i=>`<div class="slot">${emo[i]||''}</div>`).join('')}</div><div class="pal">${EM.map(e=>`<button data-a="em" data-v="${e}">${e}</button>`).join('')}</div><button data-a="emc">지우기</button>`;
+  else h+=`<textarea id="txt" placeholder="답을 적어요">${esc(txt)}</textarea>`;
+  h+=`<div class="gap"><button class="pri" data-a="copy">📋 복사하기</button><button data-a="roll">🎲 다른 미션</button></div></div>`;
+ }
+ h+=`<div class="card"><div class="sub">🏆 통과자용 미션 뽑기</div>${pm!==null?`<div class="mq" style="margin-top:8px">${esc(q(M[pm],''))}</div>`:''}<div class="gap"><button data-a="pmis">🎯 미션 뽑기</button>${pm!==null?'<button class="pri" data-a="pcopy">📋 복사</button>':''}</div></div>`;
+ document.getElementById('app').innerHTML=h;
+}
+function cp(t,b){const ok=()=>{b.textContent='✅ 복사됨!'};const fb=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='me'){me=v;to=partnerOf(v);ls('ggme',me);ls('ggto',to);emo=[];ac=[];txt='';render()}
+ else if(a==='to'){to=v;ls('ggto',to);ac=[];render()}
+ else if(a==='draw'){
+  if(D&&!confirm('다시 뽑으면 결과가 바뀌어요. 계속할까요?'))return;
+  D=shuffle(ALL);ls('ggdraw',JSON.stringify({day:DAY,order:D}));if(me)to=partnerOf(me);ls('ggto',to);ac=[];render()}
+ else if(a==='dcopy'){cp(drawText(),b)}
+ else if(a==='em'){if(emo.length<3){emo.push(v);render()}}
+ else if(a==='emc'){emo=[];render()}
+ else if(a==='roll'){let n;do{n=Math.floor(Math.random()*M.length)}while(n===idx);idx=n;emo=[];ac=[];txt='';render()}
+ else if(a==='copy'){
+  const k=kind();
+  const ans=k==='a'?[...to].map((c,i)=>c+' '+(ac[i]||'')).join('\n'):k==='e'?emo.join(' '):txt.trim();
+  if((k==='t'&&!ans)||(k==='a'&&!ac.some(x=>x&&x.trim()))||(k==='e'&&emo.length<3)){alert(k==='e'?'이모지 3개를 골라주세요!':'답을 먼저 적어주세요!');return}
+  cp(`💌 ${me} → ${to}\n${q(M[idx],to)}\n${ans}`,b)}
+ else if(a==='pmis'){pm=Math.floor(Math.random()*M.length);render()}
+ else if(a==='pcopy'){cp(`🏆 통과자 미션\n${q(M[pm],'')}\n(통과자에게 미션받은 사람은 답 꼭 해주기!)`,b)}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ac!==undefined)ac[+t.dataset.ac]=t.value;else if(t.id==='txt')txt=t.value});
+function tick(){const n=new Date(),d=new Date(n);d.setHours(23,50,0,0);const s=Math.floor((d-n)/1000);document.getElementById('cd').textContent=s<=0?'마감!':[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+render();tick();setInterval(tick,1000);
+</script></body></html>
